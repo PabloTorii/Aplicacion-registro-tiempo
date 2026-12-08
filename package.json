@@ -1,6 +1,6 @@
 {
   "name": "reloj",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Reloj mundial en globo 3D, cronómetro, pomodoro, temporizador, alarmas y registro de tiempo",
   "author": "Reloj",
   "main": "src/main.js",
