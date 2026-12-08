@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Widget</title><style>
+@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#0e1117;color:#e6e9ef;font:300 14px Inter,'Segoe UI',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #262d3b}
+#bar{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:#171c26;-webkit-app-region:drag;font-size:12px;color:#8a93a6}
+#bar button{-webkit-app-region:no-drag;background:none;border:0;color:#8a93a6;cursor:pointer;font-size:14px;padding:2px 6px;opacity:.6}#bar button.on{opacity:1;color:#4da3ff}#bar #x:hover{color:#f66}
+#c{flex:1;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:0}
+.t{font:200 42px Inter,sans-serif;font-variant-numeric:tabular-nums;line-height:1}.m{color:#8a93a6;font-size:13px}
+select,button.b{background:#262d3b;color:#e6e9ef;border:1px solid #333c4e;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;max-width:100%}button.b{cursor:pointer}button.p{background:#4da3ff;color:#06121f;border:0;font-weight:500}.r{display:flex;gap:6px;flex-wrap:wrap}
+</style></head><body><div id="bar"><span id="ti"></span><span><button id="pin" class="on" title="Mantener encima">📌</button><button id="x" title="Cerrar">✕</button></span></div><div id="c"></div><script>
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),fmt=ms=>{ms=Math.max(0,Math.floor(ms/1000));return pad(ms/3600|0)+':'+pad(ms/60%60|0)+':'+pad(ms%60)},esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const kind=location.hash.slice(1)||'reloj',C=$('c'),ld=()=>{const s=JSON.parse(localStorage.rj2||'{}');s.cats=s.cats||[];return s},sv=s=>localStorage.rj2=JSON.stringify(s);
+const W=JSON.parse(localStorage.rjw||'{}'),sw=()=>localStorage.rjw=JSON.stringify(W);
+const find=(s,id)=>{for(const c of s.cats){if(c.id==id)return c;for(const x of c.subs)if(x.id==id)return x}},cur=n=>n.cur?n.cur.acc+(n.cur.on?Date.now()-n.cur.st:0):0;
+const leaves=s=>s.cats.flatMap(c=>c.subs.length?c.subs.map(x=>[x,c.icon+' '+c.name+' › '+x.name]):[[c,c.icon+' '+c.name]]);
+const fill=()=>{const s=ld(),a=$('a'),v=a.value||W.act;a.innerHTML=leaves(s).map(([n,l])=>'<option value="'+n.id+'">'+esc(l)+'</option>').join('')||'<option value="">Crea una categoría en la app</option>';if(find(s,v))a.value=v};
+const beep=()=>{const ac=new AudioContext();for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.15;o.start(ac.currentTime+i*.4);o.stop(ac.currentTime+i*.4+.2)}};
+$('x').onclick=()=>api.closeSelf();$('pin').onclick=e=>api.pin(e.target.classList.toggle('on'));
+if(kind=='reloj'){$('ti').textContent='🕒 Reloj';const zs=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Madrid'];W.tz=W.tz||'Europe/Madrid';
+C.innerHTML='<div class="t" id="t1"></div><div class="m" id="d1"></div><select id="z">'+zs.map(z=>'<option'+(z==W.tz?' selected':'')+'>'+z+'</option>').join('')+'</select><div class="m" id="t2"></div>';
+$('z').onchange=e=>{W.tz=e.target.value;sw();tick()};
+function tick(){const n=new Date(),o={timeZone:W.tz};$('t1').textContent=n.toLocaleTimeString('es-ES',o);$('d1').textContent=n.toLocaleDateString('es-ES',{...o,weekday:'short',day:'numeric',month:'short'});$('t2').textContent='Tu hora local: '+n.toLocaleTimeString('es-ES')}tick();setInterval(tick,500)}
+else if(kind=='actividad'){$('ti').textContent='⏱ Actividad';C.innerHTML='<select id="a"></select><div class="t" id="t1" style="font-size:38px">00:00:00</div><div class="r"><button class="b p" id="go">▶ Empezar</button><button class="b" id="sv" style="display:none">💾 Guardar sesión</button></div>';fill();
+const upd=()=>{const n=find(ld(),$('a').value);if(!n){$('t1').textContent='00:00:00';return}const c=n.cur;$('t1').textContent=fmt(cur(n));$('go').textContent=c&&c.on?'⏸ Pausar':c?'▶ Continuar':'▶ Empezar';$('sv').style.display=c?'':'none'};
+$('a').onchange=()=>{W.act=$('a').value;sw();upd()};
+$('go').onclick=()=>{const s=ld(),n=find(s,$('a').value);if(!n)return;if(!n.cur)n.cur={acc:0,on:1,st:Date.now()};else if(n.cur.on){n.cur.acc=cur(n);n.cur.on=0}else{n.cur.on=1;n.cur.st=Date.now()}sv(s);upd()};
+$('sv').onclick=()=>{const s=ld(),n=find(s,$('a').value);if(!n||!n.cur)return;n.sessions.push({id:Math.random().toString(36).slice(2,9),d:Date.now(),ms:cur(n)});n.cur=null;sv(s);upd()};
+addEventListener('storage',e=>{if(e.key=='rj2')fill()});setInterval(upd,500);upd()}
+else{$('ti').textContent='🍅 Pomodoro';C.innerHTML='<select id="a"></select><div class="m" id="ph">Concentración</div><div class="t" id="t1">25:00</div><div class="r"><button class="b p" id="go">▶ Iniciar</button><button class="b" id="rs">Reiniciar</button></div>';fill();
+const D=[25*60,5*60,15*60];let p={ph:0,left:D[0],on:0,last:0,n:0};const N=['Concentración','Descanso','Descanso largo'];
+$('a').onchange=()=>{W.act=$('a').value;sw()};$('rs').onclick=()=>{p={ph:0,left:D[0],on:0,last:0,n:0};$('go').textContent='▶ Iniciar';$('ph').textContent=N[0]};
+$('go').onclick=()=>{p.on=!p.on;p.last=Date.now();$('go').textContent=p.on?'⏸ Pausar':'▶ Continuar'};
+addEventListener('storage',e=>{if(e.key=='rj2')fill()});
+setInterval(()=>{const n=Date.now();if(p.on){p.left-=(n-p.last)/1000;p.last=n;if(p.left<=0){beep();if(p.ph==0){const s=ld(),x=find(s,$('a').value);if(x){x.sessions.push({id:Math.random().toString(36).slice(2,9),d:n,ms:D[0]*1000,note:'Pomodoro'});sv(s)}p.n++;p.ph=p.n%4==0?2:1}else p.ph=0;p.left=D[p.ph];$('ph').textContent=N[p.ph]}}$('t1').textContent=pad(Math.max(0,p.left)/60|0)+':'+pad(Math.max(0,Math.ceil(p.left))%60)},250)}
+</script></body></html>
