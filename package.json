@@ -1,0 +1,27 @@
+{
+  "name": "reloj",
+  "version": "1.0.0",
+  "description": "Reloj mundial en globo 3D, cronómetro, pomodoro, temporizador, alarmas y registro de tiempo",
+  "author": "Reloj",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.reloj.app",
+    "productName": "Reloj",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": "nsis", "icon": "build/icon.png", "artifactName": "Reloj-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true },
+    "publish": { "provider": "github", "releaseType": "release" }
+  }
+}
